@@ -73,11 +73,11 @@ function getFilterMethod(rows, allData, filter) {
         if (allData && allData.data && allData.data.length) {
             rowData = allData.data[cell.rowIndex];
         }
-        if (formatter && cell.content) {
+        if (formatter && cell.content != null && cell.content !== '') {
             cell.html = formatter(cell.content, rows[cell.rowIndex], cell.column, rowData, filter);
             return stripHTML(cell.html);
         }
-        return cell.content || '';
+        return cell.content == null ? '' : String(cell.content);
     };
 
     const stringCompareValue = cell =>
@@ -102,11 +102,12 @@ function getFilterMethod(rows, allData, filter) {
 
     let filterMethodMap = {
         contains(keyword, cells) {
+            const needle = (keyword || '').toLowerCase();
             return cells
                 .filter(cell => {
-                    const needle = (keyword || '').toLowerCase();
+                    const content = cell.content == null ? '' : String(cell.content);
                     return !needle ||
-                        (cell.content || '').toLowerCase().includes(needle) ||
+                        content.toLowerCase().includes(needle) ||
                         stringCompareValue(cell).includes(needle);
                 })
                 .map(cell => cell.rowIndex);
@@ -116,7 +117,8 @@ function getFilterMethod(rows, allData, filter) {
             const words = keyword.split(/\s+/).filter(Boolean);
             return cells
                 .filter(cell => {
-                    const texts = [String(cell.content || '').toLowerCase(), stringCompareValue(cell)];
+                    const content = cell.content == null ? '' : String(cell.content);
+                    const texts = [content.toLowerCase(), stringCompareValue(cell)];
                     return words.every(word => texts.some(text => isFuzzyMatch(word, text)));
                 })
                 .map(cell => cell.rowIndex);
