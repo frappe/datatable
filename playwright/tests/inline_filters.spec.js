@@ -143,3 +143,43 @@ test('= also matches the raw value of a formatted cell', async ({ page }) => {
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('SKU004: Smartphone');
 });
+
+test('text filter does not crash on numeric cells and matches formatted 0', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.evaluate(() => {
+        window.numFilterTable = new window.DataTable('#datatable2', {
+            columns: [
+                'Name',
+                {
+                    name: 'Score',
+                    format: value => (value === 0 ? 'Zero' : String(value))
+                }
+            ],
+            data: [
+                ['Alice', 42],
+                ['Bob', 0],
+                ['Cara', 'N/A']
+            ],
+            inlineFilters: true
+        });
+    });
+
+    const rows = page.locator('#datatable2 .dt-scrollable .dt-row');
+    const scoreFilter = page.locator('#datatable2 .dt-filter[data-col-index="2"]');
+    await expect(rows).toHaveCount(3);
+
+    await page.locator('#datatable2 .dt-cell--col-2[data-row-index="0"]').click();
+    await page.keyboard.press('Control+f');
+
+    await scoreFilter.pressSequentially('n/a');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Cara');
+    expect(errors).toEqual([]);
+
+    await scoreFilter.fill('');
+    await scoreFilter.pressSequentially('zero');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Bob');
+});
