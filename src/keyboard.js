@@ -20,7 +20,13 @@ const KEYCODES = {
 export default class Keyboard {
     constructor(element) {
         this.listeners = {};
-        $.on(element, 'keydown', this.handler.bind(this));
+        this.element = element;
+        this.handler = this.handler.bind(this);
+        $.on(element, 'keydown', this.handler);
+    }
+
+    destroy() {
+        $.off(this.element, 'keydown', this.handler);
     }
 
     handler(e) {

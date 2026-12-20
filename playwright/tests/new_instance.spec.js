@@ -73,3 +73,25 @@ test.describe('DataTable init', () => {
         expect(shadow).not.toBe('none');
     });
 });
+
+test('refreshing and replacing a table releases its old headers', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Requires Chromium garbage collection');
+    const session = await page.context().newCDPSession(page);
+    const headers = await page.evaluateHandle(() => {
+        const old = [];
+        const options = { columns: ['Name'], data: [['Faris']], checkboxColumn: true };
+        for (let i = 0; i < 3; i++) {
+            const table = new window.DataTable('#datatable2', options);
+            old.push(new WeakRef(table.header.querySelector('.dt-row')));
+            table.refresh();
+            old.push(new WeakRef(table.header.querySelector('.dt-row')));
+            table.destroy();
+        }
+        return old;
+    });
+
+    await expect.poll(async () => {
+        await session.send('HeapProfiler.collectGarbage');
+        return headers.evaluate(rows => rows.filter(row => row.deref()).length);
+    }).toBe(0);
+});

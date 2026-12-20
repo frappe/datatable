@@ -23,6 +23,7 @@ export default class ColumnManager {
         ]);
 
         this.bindEvents();
+        instance.on('onDestroy', () => this.destroySortable());
     }
 
     renderHeader() {
@@ -30,7 +31,12 @@ export default class ColumnManager {
         this.refreshHeader();
     }
 
+    destroySortable() {
+        if (this.sortable && this.sortable.el) this.sortable.destroy();
+    }
+
     refreshHeader() {
+        this.destroySortable();
         const columns = this.datamanager.getColumns();
 
         // refresh html

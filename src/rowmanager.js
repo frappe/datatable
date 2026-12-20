@@ -42,7 +42,7 @@ export default class RowManager {
         // map of checked rows
         this.checkMap = [];
 
-        $.on(this.wrapper, 'click', '.dt-cell--col-0 [type="checkbox"]', (e, $checkbox) => {
+        $.on(this.instance.datatableWrapper, 'click', '.dt-cell--col-0 [type="checkbox"]', (e, $checkbox) => {
             const $cell = $checkbox.closest('.dt-cell');
             const {
                 rowIndex,
