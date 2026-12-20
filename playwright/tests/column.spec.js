@@ -31,6 +31,27 @@ test.describe('Column', () => {
         await expect(dropdownList).not.toBeVisible();
     });
 
+    test('only the current table responds to scroll after replacement', async ({ page }) => {
+        const calls = await page.evaluate(() => {
+            const previous = window.datatable.columnmanager;
+            window.switchToTreeView();
+            const current = window.datatable.columnmanager;
+            const counts = [0, 0];
+            [previous, current].forEach((manager, index) => {
+                const hide = manager.hideDropdown.bind(manager);
+                manager.hideDropdown = () => {
+                    counts[index]++;
+                    hide();
+                };
+            });
+
+            document.querySelector('.dt-scrollable').dispatchEvent(new Event('scroll'));
+            return counts;
+        });
+
+        expect(calls).toEqual([0, 1]);
+    });
+
     test('sort ascending button should work', async ({ page }) => {
         await clickDropdown(page, 2);
         await clickDropdownItem(page, 'Sort Ascending');

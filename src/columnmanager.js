@@ -89,7 +89,7 @@ export default class ColumnManager {
 
         this.instance.on('onDestroy', () => {
             $.off(document.body, 'click', deactivateDropdownOnBodyClick);
-            $.off(document, 'scroll', deactivateDropdown);
+            document.removeEventListener('scroll', deactivateDropdown, true);
         });
 
         $.on(this.$dropdownList, 'click', '.dt-dropdown__list-item', (e, $item) => {
