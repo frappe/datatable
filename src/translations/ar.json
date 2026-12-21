@@ -1,0 +1,17 @@
+{
+	"Sort Ascending": "فرز تصاعدي",
+	"Sort Descending": "فرز تنازلي",
+	"Reset sorting": "إعادة ضبط الفرز",
+	"Remove column": "حذف العمود",
+	"Freeze": "تثبيت العمود",
+	"Unfreeze": "إلغاء تثبيت العمود",
+	"No Data": "لا توجد بيانات",
+	"{count} cells copied": {
+		"1": "عدد الخلايا المنسوخة: {count}",
+		"default": "عدد الخلايا المنسوخة: {count}"
+	},
+	"{count} rows selected": {
+		"1": "عدد الصفوف المحددة: {count}",
+		"default": "عدد الصفوف المحددة: {count}"
+	}
+}
