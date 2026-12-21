@@ -155,6 +155,7 @@ class DataTable {
 
     destroy() {
         this.wrapper.innerHTML = '';
+        if (this.keyboard.destroy) this.keyboard.destroy();
         this.style.destroy();
         this.fireEvent('onDestroy');
     }

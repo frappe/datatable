@@ -10,6 +10,9 @@ export default class BodyRenderer {
         this.bodyScrollable = instance.bodyScrollable;
         this.footer = this.instance.footer;
         this.log = instance.log;
+        instance.on('onDestroy', () => {
+            if (this.hyperlist) this.hyperlist.destroy();
+        });
     }
 
     renderRows(rows) {
