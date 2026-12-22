@@ -66,6 +66,10 @@ function isOneEditAway(a, b) {
     return longer.slice(i + 1) === shorter.slice(i);
 }
 
+function getContentText(cell) {
+    return cell.content == null ? '' : String(cell.content);
+}
+
 function getFilterMethod(rows, allData, filter) {
     const getFormattedValue = cell => {
         let formatter = CellManager.getCustomCellFormatter(cell);
@@ -73,15 +77,15 @@ function getFilterMethod(rows, allData, filter) {
         if (allData && allData.data && allData.data.length) {
             rowData = allData.data[cell.rowIndex];
         }
-        if (formatter && cell.content) {
+        if (formatter && cell.content != null && cell.content !== '') {
             cell.html = formatter(cell.content, rows[cell.rowIndex], cell.column, rowData, filter);
             return stripHTML(cell.html);
         }
-        return cell.content || '';
+        return getContentText(cell);
     };
 
     const stringCompareValue = cell =>
-        String(stripHTML(cell.html || '') || getFormattedValue(cell)).toLowerCase();
+        (stripHTML(cell.html) || getFormattedValue(cell)).toLowerCase();
 
     const numberCompareValue = cell => parseFloat(cell.content);
 
@@ -102,11 +106,12 @@ function getFilterMethod(rows, allData, filter) {
 
     let filterMethodMap = {
         contains(keyword, cells) {
+            const needle = (keyword || '').toLowerCase();
             return cells
                 .filter(cell => {
-                    const needle = (keyword || '').toLowerCase();
+                    const content = getContentText(cell);
                     return !needle ||
-                        (cell.content || '').toLowerCase().includes(needle) ||
+                        content.toLowerCase().includes(needle) ||
                         stringCompareValue(cell).includes(needle);
                 })
                 .map(cell => cell.rowIndex);
@@ -116,7 +121,8 @@ function getFilterMethod(rows, allData, filter) {
             const words = keyword.split(/\s+/).filter(Boolean);
             return cells
                 .filter(cell => {
-                    const texts = [String(cell.content || '').toLowerCase(), stringCompareValue(cell)];
+                    const content = getContentText(cell);
+                    const texts = [content.toLowerCase(), stringCompareValue(cell)];
                     return words.every(word => texts.some(text => isFuzzyMatch(word, text)));
                 })
                 .map(cell => cell.rowIndex);
@@ -143,7 +149,7 @@ function getFilterMethod(rows, allData, filter) {
         equalsText(keyword, cells) {
             return cells
                 .filter(cell => {
-                    const content = cell.content == null ? '' : String(cell.content);
+                    const content = getContentText(cell);
                     return content.trim().toLowerCase() === keyword || stringCompareValue(cell).trim() === keyword;
                 })
                 .map(cell => cell.rowIndex);

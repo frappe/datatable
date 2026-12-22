@@ -136,7 +136,7 @@ export function numberSortAsc(a, b) {
 };
 
 export function stripHTML(html) {
-    return html.replace(/<[^>]*>/g, '');
+    return String(html == null ? '' : html).replace(/<[^>]*>/g, '');
 };
 
 export function format(str, args) {
