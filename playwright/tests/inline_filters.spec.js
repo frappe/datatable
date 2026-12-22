@@ -183,3 +183,34 @@ test('text filter does not crash on numeric cells and matches formatted 0', asyn
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Bob');
 });
+
+test('text filter works when format returns a number or null', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.evaluate(() => {
+        window.rawFormatTable = new window.DataTable('#datatable2', {
+            columns: [
+                'Name',
+                { name: 'Score', format: value => (value === 0 ? null : value) }
+            ],
+            data: [
+                ['Alice', 42],
+                ['Bob', 0],
+                ['Cara', 'N/A']
+            ],
+            inlineFilters: true
+        });
+    });
+
+    const rows = page.locator('#datatable2 .dt-scrollable .dt-row');
+    await expect(rows).toHaveCount(3);
+
+    await page.locator('#datatable2 .dt-cell--col-2[data-row-index="0"]').click();
+    await page.keyboard.press('Control+f');
+    await page.locator('#datatable2 .dt-filter[data-col-index="2"]').pressSequentially('n/a');
+
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Cara');
+    expect(errors).toEqual([]);
+});
